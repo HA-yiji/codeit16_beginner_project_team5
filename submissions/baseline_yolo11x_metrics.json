@@ -1,0 +1,9 @@
+{
+  "experiment_id": "baseline_yolo11x",
+  "model_name": "yolo11x.pt",
+  "batch_size": 8,
+  "map50": 0.9947,
+  "map50_95": 0.986,
+  "official_score": 0.9772,
+  "num_boxes": 3261
+}
