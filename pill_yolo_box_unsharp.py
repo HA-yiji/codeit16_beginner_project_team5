@@ -1,11 +1,13 @@
 """코드잇 AI 16기 · 알약 객체 검출 팀 실험
 
-    python pill_yolo_map75_95.py --list-models
-    python pill_yolo_map75_95.py --choose --member-name 팀원1
-    python pill_yolo_map75_95.py --model yolo26m --member-name 오렌지 --device cuda:0
-    python pill_yolo_map75_95.py --compare
+    python pill_yolo_box_unsharp.py --list-models
+    python pill_yolo_box_unsharp.py --choose --member-name 팀원1
+    python pill_yolo_box_unsharp.py --model yolo26m --member-name 오렌지 --device cuda:0
+    python pill_yolo_box_unsharp.py --compare
 
-모델을 생략한 학습은 기존 베이스라인인 yolo26n을 사용한다.
+실험 기본 모델은 yolo26m, 이미지 크기는 1280이다.
+--box로 박스 Loss 가중치를, --unsharp-p로 Unsharp Masking 확률을 변경한다.
+데이터 v4는 기존 --data-yaml 경로로 지정한다. 원본 이미지와 라벨은 변경하지 않는다.
 각 실행의 검증 점수와 제출 CSV는 runs/<모델>/<실행 이름>/에 저장된다.
 --submit을 명시하면 학습을 마친 후 해당 CSV를 Kaggle에 한 번 제출한다.
 팀 데이터 준비와 설치 방법은 함께 제공되는 YOLO_TEAM_GUIDE.md에 있다.
@@ -24,11 +26,11 @@ import sys
 from collections import defaultdict
 from contextlib import redirect_stdout
 from datetime import datetime, timezone
-from importlib.metadata import version
+from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
 COMPETITION = "ai-16-object-detection"
-DEFAULT_MODEL = "yolo26n"
+DEFAULT_MODEL = "yolo26m"
 # 공식 검출용 체크포인트에 실제로 있는 조합만 나열한다.
 MODEL_FAMILIES = {
     "YOLO26": ("yolo26n", "yolo26s", "yolo26m", "yolo26l", "yolo26x"),
@@ -483,6 +485,23 @@ def train_yolo(model, options):
     return model.train(**options)
 
 
+def unsharp_augmentations(probability):
+    # augmentations 옵션은 기존 Albumentations 목록을 대체하므로
+    # 기본 증강(각 1%)을 유지한 채 Unsharp Masking만 추가한다.
+    try:
+        import albumentations as A
+    except ImportError as error:
+        raise RuntimeError("Unsharp Masking 실험에는 albumentations가 필요합니다. 팀 환경에 설치해 주세요.") from error
+
+    return [
+        A.Blur(p=0.01),
+        A.MedianBlur(p=0.01),
+        A.ToGray(p=0.01),
+        A.CLAHE(p=0.01),
+        A.UnsharpMask(p=probability),
+    ]
+
+
 def decode_output(boxes, labels, scores):
     return [(int(label), score, box) for box, label, score in zip(boxes, labels, scores, strict=True)]
 
@@ -586,6 +605,7 @@ def run_model(args, train_rows, val_rows, test_rows, raw_ids, work, device, *,
     device=device,
     optimizer="AdamW",
     lr0=args.learning_rate,
+    box=args.box,  # BBox Loss 가중치 (기본 7.5)
     conf=args.conf_threshold,
     max_det=args.max_detections,
     project=str(work),
@@ -609,6 +629,10 @@ def run_model(args, train_rows, val_rows, test_rows, raw_ids, work, device, *,
     copy_paste=0.0,
     multi_scale=0.0,
 )
+    # 학습 단계에서만 적용하며, 픽셀만 변환하므로 BBox 라벨은 그대로다.
+    if args.unsharp_p > 0:
+        options["augmentations"] = unsharp_augmentations(args.unsharp_p)
+        print(f"Online Unsharp Masking: {options['augmentations'][-1]}", flush=True)
     fit(model, options)
     train_time_sec = perf_counter() - started
     best_path = Path(model.trainer.last).with_name("best_map75_95.pt")
@@ -829,7 +853,7 @@ def arguments(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     selection = parser.add_mutually_exclusive_group()
     selection.add_argument("--model", type=model_name, metavar="이름",
-                           help="객체 검출 모델 이름. 예: yolo26m, yolo11s, yolov8s. 생략하면 yolo26n")
+                           help="객체 검출 모델 이름. 예: yolo26m, yolo11s, yolov8s. 생략하면 yolo26m")
     selection.add_argument("--choose", action="store_true", help="목록에서 번호 또는 이름으로 학습 모델 선택")
     selection.add_argument("--weights", type=Path, metavar="파일.pt", help="직접 준비한 Ultralytics 호환 검출 가중치")
     parser.add_argument("--data-dir", type=Path, help="압축을 푼 대회 폴더. 생략 시 KaggleHub")
@@ -840,8 +864,10 @@ def arguments(argv=None):
     parser.add_argument("--device", help="기본값 auto. CUDA, Apple GPU, CPU 순으로 선택. 직접 지정 예: cuda:0, mps, cpu")
     parser.add_argument("--epochs", type=int, default=DEFAULT_EPOCHS)
     parser.add_argument("--batch-size", "--batch", dest="batch_size", type=int, default=DEFAULT_BATCH)
-    parser.add_argument("--image-size", "--size", dest="image_size", type=int, default=640)
+    parser.add_argument("--image-size", "--size", dest="image_size", type=int, default=1280)
     parser.add_argument("--learning-rate", "--lr", dest="learning_rate", type=float, default=DEFAULT_LR)
+    parser.add_argument("--box", type=float, default=7.5, help="BBox Loss 가중치 (기본 7.5, 실험 10.0)")
+    parser.add_argument("--unsharp-p", type=float, default=0.0, help="학습 Unsharp Masking 확률 (0~1, 실험 0.3)")
     parser.add_argument("--fliplr", type=float, default=0.0, help="학습 이미지 좌우 반전 확률 (0~1)")
     parser.add_argument("--num-workers", "--workers", dest="num_workers", type=int, default=2)
     parser.add_argument("--seed", type=int, default=42)
@@ -856,6 +882,10 @@ def arguments(argv=None):
     mode.add_argument("--audit-only", action="store_true", help="정답·분할·번호 일치 여부까지 확인")
     mode.add_argument("--submit", action="store_true", help="학습 후 Kaggle에 1회 제출하고 공개 점수 조회")
     args = parser.parse_args(argv)
+    if not math.isfinite(args.box) or args.box <= 0:
+        parser.error("--box는 유한한 양수여야 합니다.")
+    if not 0 <= args.unsharp_p <= 1:
+        parser.error("--unsharp-p는 0~1 사이여야 합니다.")
     if not 0 <= args.fliplr <= 1:
         parser.error("--fliplr는 0~1 사이여야 합니다.")
     if args.compare is not None or args.list_models:
@@ -913,6 +943,14 @@ def save_config(work, args, experiment_id, device):
                   optimizer_name="AdamW", preprocessing=PREPROCESSING, best_model_selection=BEST_RULE,
                   device=device, gpu_name=torch.cuda.get_device_name(device) if device.startswith("cuda") else None,
                   framework_version={pkg: version(pkg) for pkg in FRAMEWORK_PACKAGES}, git_commit=git_commit)
+    # 기본 증강도 Albumentations 설치 여부에 따라 달라지므로 버전을 함께 기록한다.
+    try:
+        config["framework_version"]["albumentations"] = version("albumentations")
+    except PackageNotFoundError:
+        config["framework_version"]["albumentations"] = None
+    if args.unsharp_p > 0:
+        config["preprocessing"] += "; 학습 중 Unsharp Masking 추가"
+        config["unsharp_transform"] = repr(unsharp_augmentations(args.unsharp_p)[-1])
     save_json(work / "config.json", config)
 
 
