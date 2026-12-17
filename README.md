@@ -50,12 +50,20 @@ combined_yolo_data_v4/
 
 > 사용하는 코드나 Ultralytics 버전에 따라 `data.yaml`의 `path`에 데이터 폴더 경로를 직접 입력해야 할 수 있습니다.
 
-## 데이터 구성 과정
+## 최종 데이터 구성 과정
 
 - [데이터 선별 및 구성 노트북](data_preparation.ipynb)
 - [v4 학습·검증 분할표](dataset_split_v4.csv)
 
 노트북은 데이터 구성 과정을 이해하기 위한 참고 자료입니다. 동일한 v4 데이터셋을 사용하려면 위에서 제공하는 데이터셋을 내려받아 주세요.
+
+## 데이터 version 구성과정
+
+- [v2 데이터 선별 및 출처](https://github.com/wjdalsdb456/codeit16_beginner_project_team5/blob/experiment/experiments/data/data_preprocessing.md)
+- [v3 데이터 구성](https://github.com/wjdalsdb456/codeit16_beginner_project_team5/blob/experiment/experiments/data/data_preprocessing_v3.md)
+- [v2 오류 탐색 및 v4 구성](https://github.com/wjdalsdb456/codeit16_beginner_project_team5/blob/experiment/experiments/data/v2_to_v4.md)
+- [v5 데이터 선별 및 구성](https://github.com/wjdalsdb456/codeit16_beginner_project_team5/blob/experiment/experiments/data/v5_data_selection.md)
+
 
 ## 데이터 출처
 
