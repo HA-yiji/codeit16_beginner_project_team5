@@ -1,30 +1,25 @@
-# `model/rcnn` — Two-Stage 정밀 탐지 (Faster R-CNN · Cascade R-CNN)
+# `model/rcnn` — Two-Stage 정밀 탐지 (Faster R-CNN · 3-Stage Cascade R-CNN)
 
-> **한 줄 요약**: YOLO와 다른 구조(Two-Stage)로 알약 경계를 더 정밀하게 맞추기 위해 만든 **Faster R-CNN v2**와 **직접 개조한 3-Stage Cascade R-CNN** 코드 모음입니다.
+> **기준 환경**: `datasets_v4` (118클래스, 원본 976×1280) · **공식 지표**: `mAP75–95`
 
-### 이런 분께 추천합니다
-- YOLO 외에 **다른 아키텍처(Two-Stage) 모델**이 필요할 때
-- **박스 위치 정밀도(IoU / AP95)** 개선용 앙상블 재료나 **RoIHead 구조 변형 코드**를 참고하고 싶을 때
+One-Stage(YOLO)와 다른 아키텍처로 알약 경계 정밀도(`IoU` / `AP95`)를 극대화하기 위해 구축한 **Faster R-CNN v2** 및 **직접 개조한 3-Stage Cascade R-CNN** 학습 파이프라인입니다.
 
 ---
 
 ## 폴더 구성
 
-| 폴더 | 들어있는 내용 |
+| 폴더 | 주요 내용 |
 | :--- | :--- |
-| **`faster_rcnn/`** | 기본·개선판 Faster R-CNN 학습 코드(`pill_faster_rcnn_team.py`, `v2.py`), 사용법, 단독 제출 CSV |
-| **`cascade_rcnn/`** | 3-Stage Cascade RoIHead 직접 구현 코드(`pill_cascade_rcnn.py`), 팀 연동 가이드, 단독 제출 CSV |
+| **`faster_rcnn/`** | 팀 공통 Faster R-CNN · 개선판 `v2` 학습 코드, 통합 비교·리포트 도구, 사용 설명서, 단독 제출 CSV |
+| **`cascade_rcnn/`** | PyTorch로 직접 구현한 3-Stage Cascade R-CNN 학습 코드, 팀 WBF 연동 가이드, 단독 제출 CSV |
 
 ---
 
-## 장점 vs 단점
+## 코드 특징
 
-- **장점**
-  - **경계 정밀도 최강**: Cascade R-CNN 기준 Val `mAP75–95 = 0.9957`, `AP95` 실패 16개로 단일 모델 중 가장 정확함.
-  - **다양성 확보**: YOLO(1-Stage)와 구조가 달라 이종 앙상블 재료로 활용 가능.
-- **단점**
-  - **학습·추론이 느림**: GPU 기준 학습 약 4~5시간, 추론 ~100ms/장.
-  - **Test 일반화·노이즈 주의**: 소표본(118클래스) 환경에서 Test 분류 오탐 및 저신뢰 박스가 많아, 단독 제출(`LB 0.9951`)보다 **필터링(`conf >= 0.05`) 후 보조 모델로 활용** 권장.
+- **RoIHead 아키텍처 직접 개조**: `ResNet50-FPN-v2` 백본은 유지한 채, 1-Stage RoIHead를 **3-Stage 직렬 Cascade RoIHead(IoU 0.50 → 0.65 → 0.80)**와 **Class-Agnostic 4채널 공용 박스 회귀**로 직접 구현해 경계 오차를 단계적으로 축소 (Val `mAP75–95 = 0.9957`, `AP95` 실패 16개).
+- **정밀도 최적화 기법 일괄 내장**: EMA, Top-3 Model Soup, 3-Stage 분류 확률 앙상블, `batch=1` 추론 속도 벤치마크까지 단일 스크립트 안에서 자동 실행.
+- **통합 비교·보고서 및 WBF 호환**: `--compare` / `--report` 옵션으로 다중 실험 폴더의 지표와 과적합 HTML 보고서(`.zip`)를 한 번에 생성하며, WBF 앙상블과 바로 연동되는 검증 캐시·제출 CSV를 자동 출력.
 
 ---
 
@@ -37,4 +32,4 @@ python faster_rcnn/pill_faster_rcnn_v2.py --dataset-dir ./datasets_v4 --epochs 6
 # 3-Stage Cascade R-CNN 학습
 python cascade_rcnn/pill_cascade_rcnn.py --dataset-dir ./datasets_v4 --epochs 60 --device cuda:0
 ```
-*(상세 옵션은 각 폴더 안의 설명서 `.md` 참고)*
+*(세부 옵션 및 연동 방법은 각 폴더 내 설명서 `.md` 참고)*
