@@ -1,0 +1,24 @@
+{
+  "trainable_backbone_layers": 3,
+  "conf_threshold": 0.001,
+  "nms_threshold": 0.5,
+  "max_detections": 100,
+  "cascade_config": {
+    "stage_ious": [
+      0.5,
+      0.65,
+      0.8
+    ],
+    "stage_loss_weights": [
+      1.0,
+      0.75,
+      0.5
+    ],
+    "box_l1_beta": 0.03333333333333333,
+    "box_l1_weight": 2.0,
+    "box_ciou_weight": 2.5,
+    "box_edge_weight": 1.0,
+    "jitter_per_gt": 12
+  },
+  "amp": true
+}
