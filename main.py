@@ -29,9 +29,9 @@ def main():
     for path in weights:
         if not path.is_file():
             raise FileNotFoundError(f'가중치 파일 없음: {path}')
-    class_map = json.loads((root / 'class_map.json').read_text(encoding='utf-8-sig'))
+    class_map = json.loads((root / 'models' / 'class_map.json').read_text(encoding='utf-8-sig'))
     class_ids = {int(k): str(v) for k, v in class_map['yolo_to_original'].items()}
-    cascade_config = json.loads((root / 'cascade_config.json').read_text(encoding='utf-8'))
+    cascade_config = json.loads((root / 'models' / 'cascade_config.json').read_text(encoding='utf-8'))
     device = 'cuda:0' if torch.cuda.is_available() else 'cpu'
     yolo_device = 0 if device.startswith('cuda') else 'cpu'
     maps = []
