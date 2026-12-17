@@ -1257,8 +1257,9 @@ def train_and_evaluate(args):
         print("데이터셋 무결성 검사 완료 (--audit-only).", flush=True)
         return
 
-    test_dir, test_rows = find_test_rows(args.test_dir, args.dataset_dir)
-    print(f"대회 테스트 사진 {len(test_rows)}장 확인: {test_dir}", flush=True)
+    if not args.train_only:
+        test_dir, test_rows = find_test_rows(args.test_dir, args.dataset_dir)
+        print(f"대회 테스트 사진 {len(test_rows)}장 확인: {test_dir}", flush=True)
 
     device = select_device(args.device, torch)
     use_amp = bool(not args.no_amp and device.startswith("cuda"))
@@ -1671,6 +1672,10 @@ def train_and_evaluate(args):
         flush=True,
     )
 
+    if args.train_only:
+        print(f"학습 전용 종료 | 가중치: {final_best_path}", flush=True)
+        return
+
     # ── 대회 테스트 842장 추론 및 WBF 호환 submission.csv 생성 ──
     print("\n[테스트 842장 추론 중...]", flush=True)
     test_loader = DataLoader(
@@ -1749,6 +1754,7 @@ def parse_args(argv=None):
     p.add_argument("--dataset-dir", type=Path, help="확장 데이터셋 폴더 (예: ./datasets_v4)")
     p.add_argument("--split-csv", type=Path, default=None, help="분할 CSV 직접 지정 (생략 시 자동 탐색)")
     p.add_argument("--test-dir", type=Path, default=None, help="대회 test_images 폴더 (생략 시 자동 탐색)")
+    p.add_argument("--train-only", action="store_true", help="학습과 검증만 수행하고 테스트 추론은 생략")
     p.add_argument("--out", type=Path, default=Path("runs_combined_v4/cascade_rcnn"), help="결과 저장 상위 폴더")
     p.add_argument("--device", default="auto", help="학습/추론 장치 (예: cuda:0, auto)")
 
