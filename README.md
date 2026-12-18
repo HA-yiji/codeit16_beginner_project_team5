@@ -61,7 +61,7 @@ combined_yolo_data_v4/
 
 - [v2 데이터 선별 및 출처](https://github.com/wjdalsdb456/codeit16_beginner_project_team5/blob/experiment/experiments/data/data_preprocessing.md)
 - [v3 데이터 구성](https://github.com/wjdalsdb456/codeit16_beginner_project_team5/blob/experiment/experiments/data/data_preprocessing_v3.md)
-- [v2 오류 탐색 및 v4 구성](https://github.com/wjdalsdb456/codeit16_beginner_project_team5/blob/experiment/experiments/data/v2_to_v4.md)
+- [v2 오류 탐색 및 v4 구성 과정](https://github.com/wjdalsdb456/codeit16_beginner_project_team5/blob/experiment/experiments/data/v2_to_v4.md)
 - [v5 데이터 선별 및 구성](https://github.com/wjdalsdb456/codeit16_beginner_project_team5/blob/experiment/experiments/data/v5_data_selection.md)
 
 
