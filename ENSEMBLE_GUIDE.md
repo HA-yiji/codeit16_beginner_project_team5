@@ -13,7 +13,10 @@ YOLO26m 두 모델, YOLO12m, Cascade R-CNN의 예측을 Weighted Boxes Fusion(WB
     ├── cascade_rcnn.py     # Cascade 모델 구조와 학습 코드
     ├── wbf.py              # 예측 박스 결합
     ├── class_map.json      # 학습용 클래스와 원본 약 번호 연결
+    ├── __init__.py         # 이 폴더를 파이썬 패키지로 사용한다는 표시
+    ├── requirments.txt     # 필수 패키지 모음
     └── cascade_config.json # Cascade 모델 설정
+    
 ```
 
 ## 준비
