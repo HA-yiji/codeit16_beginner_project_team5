@@ -46,6 +46,8 @@ main                              # 프로젝트 전체 안내 및 최종 앙상
     ├── wbf.py                    # 예측 박스 결합
     ├── class_map.json            # 클래스 번호 연결표
     └── cascade_config.json       # Cascade 모델 설정
+```
+```text
 prepare/data                      # 데이터 구성
 ├── README.md                     # 데이터셋 안내
 ├── data_preparation.ipynb        # 데이터 선별 및 구성
