@@ -25,6 +25,12 @@ YOLO26m 두 모델, YOLO12m, Cascade R-CNN의 예측을 Weighted Boxes Fusion(WB
 - Ultralytics
 - Pillow, PyYAML, NumPy, pycocotools
 
+**필수 패키지 설치**
+
+```bash
+pip install -r requirements.txt
+```
+
 **데이터와 가중치**
 
 - [v4 데이터셋](https://drive.google.com/file/d/1i_1_IFbD59tzGNo-q7fspg8eguqg_SvI/view?usp=sharing)과 v4 분할표
