@@ -1,0 +1,7 @@
+numpy==2.5.1
+pillow==12.3.0
+pycocotools==2.0.11
+PyYAML==6.0.3
+torch==2.15.0+cu132
+torchvision==0.29.2+cu132
+ultralytics==8.4.230
