@@ -30,8 +30,7 @@
 
 ## 📂 저장소 구성
 
-프로젝트는 작업 목적에 따라 브랜치별로 관리합니다.
-
+### 1. 최종 실행 코드 (main)
 ```text
 main                              # 프로젝트 전체 안내 및 최종 앙상블
 ├── README.md                     # 프로젝트 소개
@@ -46,6 +45,10 @@ main                              # 프로젝트 전체 안내 및 최종 앙상
     ├── wbf.py                    # 예측 박스 결합
     ├── class_map.json            # 클래스 번호 연결표
     └── cascade_config.json       # Cascade 모델 설정
+```
+
+### 2. 데이터 구성 및 모델별 실험 (Branches)
+```text
 prepare/data                      # 데이터 구성
 ├── README.md                     # 데이터셋 안내
 ├── data_preparation.ipynb        # 데이터 선별 및 구성
