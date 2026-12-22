@@ -27,7 +27,11 @@
 | 최재혁 | 데이터 오류 검사, 모델 학습·실험 |
 | 유정민 | 데이터셋 구축·정제·버전관리, 모델 학습·조건 비교 및 실험 관리, 앙상블 추론·결과 분석, 기술 문서화 |
 ---
+## 📑 프로젝트 결과물
 
+- [최종 보고서 (PDF)](./docs/team5_final_report.pdf)
+- [최종 발표 자료 (PDF)](./docs/team5_presentation.pdf)
+---
 ## 📂 저장소 구성
 
 ### 1. 최종 실행 코드 (main)
@@ -45,8 +49,10 @@ main                              # 프로젝트 전체 안내 및 최종 앙상
     ├── wbf.py                    # 예측 박스 결합
     ├── class_map.json            # 클래스 번호 연결표
     └── cascade_config.json       # Cascade 모델 설정
-└── docs/
-    └── team5-presentation_file.pdf #발표자료
+docs/
+├── README.md                     #폴더 소개
+├── presentation.pdf              #최종 발표자료
+└── final_report.pdf              #최종 보고서
 ```
 
 ### 2. 데이터 구성 및 모델별 실험 (Branches)
