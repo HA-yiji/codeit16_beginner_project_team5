@@ -45,6 +45,8 @@ main                              # 프로젝트 전체 안내 및 최종 앙상
     ├── wbf.py                    # 예측 박스 결합
     ├── class_map.json            # 클래스 번호 연결표
     └── cascade_config.json       # Cascade 모델 설정
+└── docs/
+    └── team5-presentation_file.pdf #발표자료
 ```
 
 ### 2. 데이터 구성 및 모델별 실험 (Branches)
