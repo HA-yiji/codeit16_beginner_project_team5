@@ -88,7 +88,7 @@ model/ensemble                    # 앙상블 실험
 3. **데이터 선별 및 분할:** 클래스별 이미지 수를 고려해 선별하고, 알약 조합 단위로 학습·검증 분할
 4. **학습 형식 변환:** 약 번호와 박스 좌표를 모델 학습에 맞게 변환
 
-자세한 데이터 구성 과정은 [데이터 정리 문서](https://github.com/wjdalsdb456/codeit16_beginner_project_team5/tree/experiment/experiments/data)에서 확인할 수 있습니다.
+자세한 데이터 구성 과정은 [데이터셋 구성 및 전처리 안내](https://github.com/HA-yiji/codeit16_beginner_project_team5/tree/prepare/data)에서 확인할 수 있습니다.
 
 ---
 
