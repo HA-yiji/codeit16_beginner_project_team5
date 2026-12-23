@@ -56,11 +56,16 @@ docs/
 ```
 
 ### 2. 데이터 구성 및 모델별 실험 (Branches)
+
 ```text
 prepare/data                      # 데이터 구성
-├── README.md                     # 데이터셋 안내
+├── README.md                    # 데이터셋 안내 및 사용 방법
 ├── data_preparation.ipynb        # 데이터 선별 및 구성
-└── dataset_split_v4.csv          # v4 학습·검증 분할표
+├── dataset_split_v4.csv          # v4 학습·검증 분할표
+├── v2_preprocessing.md           # v2 데이터 선별 및 분할 과정
+├── v3_preprocessing.md           # v3 학습 데이터 추가 과정
+├── v4_preprocessing.md           # v4 오류 탐색 및 정제 과정
+└── v5_preprocessing.md           # v5 추가 데이터 구성 과정
 model/yolo                        # YOLO 실험
 ├── yolo/                         # YOLO 학습 및 제출 결과
 ├── analysis/                     # 오류 분석
